@@ -240,6 +240,21 @@ If the page or the record has translations, the history has a
 :guilabel:`Language` menu at the top. Choose a language to see the changes
 of that translation. The menu lists only the languages that you may edit.
 
+..  versionadded:: 15.0
+    :changelog: feature-110625-1788531965
+
+One save can change several records at once, for example a content element
+and its images. To see these changes together, switch on
+:guilabel:`Group by operation` next to :guilabel:`Show differences`. TYPO3
+stores this setting for your user. It is off by default.
+
+Each group starts with a line that says how many records the operation
+changed. This number includes records that the current history does not
+show. Click :guilabel:`Undo this operation` to undo all changes of the
+operation at once. TYPO3 restores the changed records, deletes the records
+that the operation created, and restores the records that it deleted. Changes
+that were made to these records after the operation are lost.
+
 ..  _content-working-began-editing:
 
 The BE-User 'xxx' began to edit this record x min ago
