@@ -92,7 +92,7 @@ badge below their title. Hover over the badge to see what it means.
 
 ..  figure:: /Images/GeneratedScreenshots/ContentElements/SlideModeBadge.png
     :alt: The four footer columns of a page in the Content > Layout module,
-        each with a blue badge, and the tooltip of the first badge
+        with the three kinds of badges, and the tooltip of the first badge
     :zoom: gallery
 
 ..  list-table::
