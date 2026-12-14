@@ -95,19 +95,31 @@ badge below their title. Hover over the badge to see what it means.
         each with a blue badge, and the tooltip of the first badge
     :zoom: gallery
 
-A magnifying glass and an arrow up
-    The column is empty on this page, so the website shows the content of
-    the nearest page above that has some. Add content to the column to
-    replace it on this page and the pages below. The badge then
-    disappears.
+..  list-table::
+    :header-rows: 1
+    :widths: 15 85
 
-A cart and an arrow down
-    The website shows the content of this page together with the content
-    of all pages above, starting with the topmost page.
+    *   -   Badge
+        -   Meaning
 
-A cart and an arrow up
-    The website shows the content of this page together with the content
-    of all pages above, starting with this page.
+    *   -   ..  image:: /Images/Icons/slide-mode-slide.svg
+                :alt: Magnifying glass and sort up icon
+        -   The column is empty on this page, so the website shows the
+            content of the nearest page above that has some. Add content to
+            the column to replace it on this page and the pages below. The
+            badge then disappears.
+
+    *   -   ..  image:: /Images/Icons/slide-mode-collect.svg
+                :alt: Cart and sort down icon
+        -   The content of this page together with the content of all
+            pages above, starting with the content of the topmost page and
+            ending with the content of this page.
+
+    *   -   ..  image:: /Images/Icons/slide-mode-collect-reverse.svg
+                :alt: Cart and sort up icon
+        -   The content of this page together with the content of all
+            pages above, starting with the content of this page and ending
+            with the content of the topmost page.
 
 The pages at the top level of the page tree show no badge, as there is no
 page above them.
