@@ -259,7 +259,8 @@ that were made to these records after the operation are lost.
     :alt: Page history grouped by operation, with a save that changed a content element and its image
     :zoom: gallery
 
-    One save changed a content element and its image. Undo both at once.
+    A content element and its image were changed in a single save operation. Undo
+    both at the same time.
 
 ..  _content-working-began-editing:
 
