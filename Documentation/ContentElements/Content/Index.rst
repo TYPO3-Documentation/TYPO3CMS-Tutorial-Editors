@@ -255,6 +255,13 @@ operation at once. TYPO3 restores the changed records, deletes the records
 that the operation created, and restores the records that it deleted. Changes
 that were made to these records after the operation are lost.
 
+..  figure:: /Images/GeneratedScreenshots/ContentElements/HistoryGroupByOperation.png
+    :alt: Page history grouped by operation, with a save that changed a content element and its image
+    :zoom: gallery
+
+    A content element and its image were changed in a single save operation. Undo
+    both at the same time.
+
 ..  _content-working-began-editing:
 
 The BE-User 'xxx' began to edit this record x min ago

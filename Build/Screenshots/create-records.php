@@ -18,8 +18,10 @@ use TYPO3\CMS\Core\Core\Bootstrap;
 use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
 use TYPO3\CMS\Core\Crypto\PasswordHashing\PasswordHashFactory;
+use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
+use TYPO3\CMS\Core\DataHandling\Model\CorrelationId;
 use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
 use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -188,12 +190,39 @@ $dataHandler = $process(['tt_content' => ['NEWunused' => [
 ]]]);
 $uids['unused'] = $dataHandler->substNEWwithIDs['NEWunused'];
 
+// The history grouped by operation: one save changes a content element and
+// its image, so the operation changed two records
+$uids['frenchWay'] = $find('tt_content', 'header', 'Camino Francés – The French Way', $uids['routeComparison']);
+$queryBuilder = $connectionPool->getQueryBuilderForTable('sys_file_reference');
+$frenchWayImage = (int)$queryBuilder->select('uid')->from('sys_file_reference')
+    ->where(
+        $queryBuilder->expr()->eq('tablenames', $queryBuilder->createNamedParameter('tt_content')),
+        $queryBuilder->expr()->eq('uid_foreign', $queryBuilder->createNamedParameter($uids['frenchWay'], Connection::PARAM_INT)),
+    )
+    ->executeQuery()->fetchOne();
+if ($frenchWayImage === 0) {
+    throw new RuntimeException('No image of the content element "Camino Francés – The French Way"');
+}
+$process([
+    'tt_content' => [$uids['frenchWay'] => ['header' => 'Camino Francés – The Classic Route']],
+    'sys_file_reference' => [$frenchWayImage => ['alternative' => 'Pilgrims on the Camino Francés']],
+]);
+
 // The history and the Recycler show the times of the changes, which are
 // fixed, so the screenshots do not change with every run
 $changedAt = (new DateTimeImmutable('2026-04-08 13:43:06'))->getTimestamp();
 $history = $connectionPool->getConnectionForTable('sys_history');
-foreach ($history->select(['uid'], 'sys_history', [], [], ['uid' => 'ASC'])->fetchFirstColumn() as $index => $uid) {
-    $history->update('sys_history', ['tstamp' => $changedAt + 45 * $index], ['uid' => $uid]);
+// The entries of one save, such as a content element and its image, share
+// the scope of their correlation id and get the same time
+$index = -1;
+$previousOperation = null;
+foreach ($history->select(['uid', 'correlation_id'], 'sys_history', [], [], ['uid' => 'ASC'])->fetchAllAssociative() as $entry) {
+    $operation = CorrelationId::fromString($entry['correlation_id'])->getScope();
+    if ($operation !== $previousOperation) {
+        $index++;
+        $previousOperation = $operation;
+    }
+    $history->update('sys_history', ['tstamp' => $changedAt + 45 * $index], ['uid' => $entry['uid']]);
 }
 $connectionPool->getConnectionForTable('tt_content')
     ->update('tt_content', ['tstamp' => $changedAt + 90], ['uid' => $uids['optionalItems']]);
@@ -388,6 +417,12 @@ $dataHandler = $process(['sys_note' => ['NEWnote' => [
 ]]]);
 $connectionPool->getConnectionForTable('sys_note')
     ->update('sys_note', ['tstamp' => $changedAt], ['uid' => $dataHandler->substNEWwithIDs['NEWnote']]);
+// The history of the page lists the note as well
+$history->update(
+    'sys_history',
+    ['tstamp' => $changedAt],
+    ['tablename' => 'sys_note', 'recuid' => $dataHandler->substNEWwithIDs['NEWnote']],
+);
 
 // The group of a common editor, who creates the typical content types,
 // lists and dividers, but no forms, menus, or plugins, and who manages the

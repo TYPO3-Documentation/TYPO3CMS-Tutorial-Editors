@@ -22,7 +22,7 @@ const editUrl = (table, uid) => `${baseUrl}/typo3/record/edit?edit[${table}][${u
 const margin = 12;
 
 // The uids of the records that create-records.php looked up
-const { root, unused, redirect, qrcode, shortUrl, websiteUsers, packingList, routeComparison, toiletries, extras, essentialItems, faqs, stories, story, map, author, office, shells, pilgrims, members, pleaseLogIn, loginForm, welcome } =
+const { root, unused, redirect, qrcode, shortUrl, websiteUsers, packingList, routeComparison, frenchWay, toiletries, extras, essentialItems, faqs, stories, story, map, author, office, shells, pilgrims, members, pleaseLogIn, loginForm, welcome } =
   JSON.parse(readFileSync('../../var/screenshot-records.json', 'utf8'));
 
 // A content element in the Content > Layout module
@@ -795,6 +795,23 @@ const screenshots = {
     prepare: openPageHistory(toiletries, packingList),
     from: 'table thead',
     to: 'table tbody tr:has-text("modified") >> nth=0',
+  },
+  // One save that changed a content element and its image, grouped. The
+  // setting is kept per user, so it comes after the other history images.
+  'ContentElements/HistoryGroupByOperation': {
+    width: 1440,
+    url: moduleUrl('web/layout', routeComparison),
+    prepare: async (frame) => {
+      await openPageHistory(frenchWay, routeComparison)(frame);
+      // The toggle submits the settings and reloads the history
+      await frame.locator('#groupByOperation').check();
+      const undo = frame.locator('button[name="rollbackScope"]').first();
+      await undo.waitFor();
+      await outline(frame.locator('label[for="groupByOperation"]'));
+      await outline(undo);
+    },
+    from: 'h1',
+    to: 'table tbody tr >> nth=-1',
   },
   // The thumbnail at the top of the chapter
   'ContentElements/CreateContentElement': {
