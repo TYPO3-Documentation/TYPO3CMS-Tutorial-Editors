@@ -213,7 +213,7 @@ Moving files and folders with drag and drop
 -------------------------------------------
 
 To move one or more files or folders to a different location, select them in
-the working area and drag them onto the target folder in the navigation tree.
+the working area and drag them onto the target folder in the navigation four.
 Releasing the mouse button over the target folder moves the selected items
 there.
 
