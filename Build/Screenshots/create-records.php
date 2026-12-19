@@ -161,6 +161,17 @@ $process(['tt_content' => [$arabicHero => [
 $connectionPool = GeneralUtility::makeInstance(ConnectionPool::class);
 $connectionPool->getConnectionForTable('sys_history')->truncate('sys_history');
 
+// Camino takes the content of all footer columns from the nearest page above
+// that has some. Two columns of the page collect it instead, so the footer
+// shows all three badges. Camino hides the TSconfig field from the form,
+// which the DataHandler respects, so the field is written directly.
+$connectionPool->getConnectionForTable('pages')->update('pages', ['TSconfig' => <<<'TSCONFIG'
+    mod.web_layout.BackendLayouts.CaminoContentpage.config.backend_layout.rows.3.columns {
+      2.slideMode = collect
+      3.slideMode = collectReverse
+    }
+    TSCONFIG], ['uid' => $uids['packingList']]);
+
 // The changes are made by the administrator who logs in for the
 // screenshots, so the history shows their name instead of "_cli_"
 $GLOBALS['BE_USER']->setBeUserByUid($find('be_users', 'username', 'j.doe'));
